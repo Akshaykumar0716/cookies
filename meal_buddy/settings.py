@@ -21,13 +21,49 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'your-secure-secret-key-here-change-this'
+SECRET_KEY = os.environ.get(
+    'SECRET_KEY',
+    'your-secure-secret-key-here-change-this',
+)
 
-# SECURITY WARNING: don't run with debug turned on in production!
-# Set DJANGO_DEBUG=0 when deploying (e.g. PythonAnywhere).
-DEBUG = os.environ.get('DJANGO_DEBUG', '1').lower() in ('1', 'true', 'yes', 'on')
+# SECURITY WARNING: don't run with debug turned on in production (Vercel, etc.).
+# Local dev: set DJANGO_DEBUG=1 (see .vscode/launch.json and run-dev.ps1).
+DEBUG = os.environ.get('DJANGO_DEBUG', '').lower() in ('1', 'true', 'yes', 'on')
 
-ALLOWED_HOSTS = ['localhost', '127.0.0.1', '[::1]', 'yourusername.pythonanywhere.com']
+# Hosts: local + Vercel (*.vercel.app) + optional comma-separated ALLOWED_HOSTS env
+_allowed_hosts = [
+    'localhost',
+    '127.0.0.1',
+    '[::1]',
+    'yourusername.pythonanywhere.com',
+    '.vercel.app',
+]
+_vercel_url = os.environ.get('VERCEL_URL', '').strip()
+if _vercel_url:
+    _host = _vercel_url.replace('https://', '').replace('http://', '').split('/')[0].split(':')[0]
+    if _host and _host not in _allowed_hosts:
+        _allowed_hosts.append(_host)
+for _h in os.environ.get('ALLOWED_HOSTS', '').split(','):
+    _h = _h.strip()
+    if _h and _h not in _allowed_hosts:
+        _allowed_hosts.append(_h)
+ALLOWED_HOSTS = list(dict.fromkeys(_allowed_hosts))
+
+# HTTPS on Vercel (so request.is_secure() and redirects work)
+if os.environ.get('VERCEL') or not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+
+# CSRF for deployed HTTPS origins (Vercel sets VERCEL_URL without scheme)
+_csrf_origins = []
+if _vercel_url:
+    _host = _vercel_url.replace('https://', '').replace('http://', '').split('/')[0].split(':')[0]
+    if _host:
+        _csrf_origins.append(f'https://{_host}')
+for _o in os.environ.get('CSRF_TRUSTED_ORIGINS', '').split(','):
+    _o = _o.strip()
+    if _o and _o not in _csrf_origins:
+        _csrf_origins.append(_o)
+CSRF_TRUSTED_ORIGINS = _csrf_origins
 
 
 # Application definition
@@ -44,6 +80,13 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+]
+
+# Serve collected static files when DEBUG is False (Vercel, production)
+if not DEBUG:
+    MIDDLEWARE.append('whitenoise.middleware.WhiteNoiseMiddleware')
+
+MIDDLEWARE += [
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -120,6 +163,9 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+if not DEBUG:
+    STATICFILES_STORAGE = 'whitenoise.storage.CompressedStaticFilesStorage'
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
