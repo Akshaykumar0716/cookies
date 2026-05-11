@@ -1,11 +1,10 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-    <h3>login failed!</h3>
-</body>
-</html>
+{% extends "delivery/base_hotel.html" %}
+{% block title %}Sign in — MealMate{% endblock %}
+{% block hotel_bg %}https://images.unsplash.com/photo-1571008887538-b36bb32f4571?auto=format&fit=crop&w=2400&q=85{% endblock %}
+{% block content %}
+<div class="panel" style="max-width: 28rem; margin: 0 auto; text-align: center;">
+    <h1>Sign in failed</h1>
+    <p class="lead">We couldn’t verify those credentials.</p>
+    <p><a href="{% url 'open_signin' %}" class="btn btn-primary">Try again</a></p>
+</div>
+{% endblock %}

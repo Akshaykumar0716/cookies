@@ -3,77 +3,176 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Checkout</title>
+    <title>Checkout — MealMate</title>
     <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --text: #f8f4ef;
+            --muted: rgba(248, 244, 239, 0.82);
+            --accent: #e8c872;
+            --card: rgba(16, 20, 32, 0.86);
+            --border: rgba(232, 200, 114, 0.3);
+            --font-display: "Cormorant Garamond", Georgia, serif;
+            --font-ui: "Outfit", system-ui, sans-serif;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: var(--font-ui);
+            font-size: 1.2rem;
+            color: var(--text);
+        }
+        .page-bg {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background:
+                linear-gradient(160deg, rgba(12, 16, 28, 0.92) 0%, rgba(22, 30, 48, 0.8) 100%),
+                url("https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=2400&q=85") center / cover no-repeat;
+        }
+        .wrap {
+            position: relative;
+            z-index: 1;
+            max-width: 520px;
+            margin: 0 auto;
+            padding: 2.5rem 1.25rem;
+        }
+        .card {
+            background: var(--card);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            border-radius: 1.15rem;
+            padding: 2.25rem 2rem;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+        }
+        h1 {
+            font-family: var(--font-display);
+            font-size: clamp(2.2rem, 5vw, 3rem);
+            margin: 0 0 0.5rem;
+        }
+        .welcome { font-size: 1.35rem; color: var(--muted); margin: 0 0 1.5rem; }
+        .err {
+            background: rgba(180, 60, 60, 0.35);
+            border: 1px solid rgba(255, 140, 140, 0.45);
+            color: #ffe8e8;
+            padding: 1.1rem 1.2rem;
+            border-radius: 0.65rem;
+            font-size: 1.25rem;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 1.25rem;
+            margin: 1rem 0;
+        }
+        th, td {
+            text-align: left;
+            padding: 0.9rem 0.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        th { font-size: 1.15rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+        .total {
+            font-size: 1.65rem;
+            font-weight: 600;
+            color: var(--accent);
+            margin: 1.25rem 0 1.5rem;
+        }
+        #rzp-button {
+            width: 100%;
+            padding: 1.1rem 1.25rem;
+            font-family: var(--font-ui);
+            font-size: 1.35rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: #1a1510;
+            background: linear-gradient(135deg, var(--accent), #c9a227);
+            border: none;
+            border-radius: 0.65rem;
+            cursor: pointer;
+            box-shadow: 0 12px 36px rgba(201, 162, 39, 0.35);
+        }
+        #rzp-button:hover { filter: brightness(1.06); }
+        .hint { font-size: 1.05rem; color: var(--muted); margin-top: 1.25rem; }
+    </style>
 </head>
 <body>
-    <h1>Checkout</h1>
-    <h2>Welcome, {{ username }}</h2>
+    <div class="page-bg" aria-hidden="true"></div>
+    <div class="wrap">
+        <div class="card">
+            <h1>Checkout</h1>
+            {% if username %}
+            <p class="welcome">Welcome, <strong>{{ username }}</strong></p>
+            {% endif %}
 
-    {% if error %}
-    <p style="color: red;">{{ error }}</p>
-    {% else %}
+            {% if error %}
+            <p class="err" role="alert">{{ error }}</p>
+            {% if username %}
+            <p class="hint"><a href="{% url 'show_cart' username %}" style="color:var(--accent);">Return to cart</a></p>
+            {% endif %}
+            {% else %}
 
+            <table>
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Price</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in cart_items %}
+                    <tr>
+                        <td>{{ item.name }}</td>
+                        <td>₹{{ item.price|floatformat:2 }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <p class="total">Total: ₹{{ total_price|floatformat:2 }}</p>
 
+            <button type="button" id="rzp-button">Pay with Razorpay</button>
+            <p class="hint">Secure payment in INR. Test mode uses Razorpay test keys from your project settings.</p>
+            {% endif %}
+        </div>
+    </div>
 
-
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Item</th>
-                <th>Price</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for item in cart_items %}
-            <tr>
-                <td>{{ item.name }}</td>
-                <td>₹{{ item.price }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-    <h3>Total: ₹{{ total_price }}</h3>
-
-
-
-    
-
-    <button id="rzp-button">Pay with Razorpay</button>
-    {% endif %}
-
-
-    
-
+    {% if not error %}
     <script>
-        var options = {
-            "key": "{{ rzp_test_lT6VV3Hhr4ayCQ }}",  // Razorpay API key
-            "amount": "{{ total_price|floatformat:2|add:'0.00'|floatformat:2 }}00", // Amount in paisa
-            "currency": "INR",
-            "name": "Meal Buddy",
-            "description": "Order Payment",
-            "order_id": "{{ order_id }}",  // Razorpay order ID
-            "handler": function (response) {
-                alert("Payment Successful!");
-                // Redirect to the orders page
-                window.location.href = "{% url 'orders' username %}";
-            },
-            "prefill": {
-                "name": "{{ username }}",
-                "email": "customer@example.com",
-                "contact": "9999999999"
-            },
-            "theme": {
-                "color": "#528FF0"
-            }
-        };
-        var rzp = new Razorpay(options);
-    
-        document.getElementById('rzp-button').onclick = function(e) {
-            rzp.open();
-            e.preventDefault();
-        }
+        (function () {
+            var options = {
+                key: "{{ razorpay_key_id|escapejs }}",
+                amount: {{ amount_paise }},
+                currency: "INR",
+                name: "MealMate",
+                description: "Food order payment",
+                order_id: "{{ order_id|escapejs }}",
+                handler: function () {
+                    window.location.href = "{% url 'orders' username %}";
+                },
+                modal: {
+                    ondismiss: function () {}
+                },
+                prefill: {
+                    name: "{{ username|escapejs }}",
+                    email: "{{ customer.email|default:'customer@example.com'|escapejs }}",
+                    contact: "{{ customer.mobile|default:'9999999999'|escapejs }}"
+                },
+                theme: { color: "#c9a227" }
+            };
+            var rzp = new Razorpay(options);
+            rzp.on("payment.failed", function (response) {
+                alert("Payment failed: " + (response.error && response.error.description ? response.error.description : "Please try again."));
+            });
+            document.getElementById("rzp-button").onclick = function (e) {
+                e.preventDefault();
+                rzp.open();
+            };
+        })();
     </script>
-    
+    {% endif %}
 </body>
 </html>

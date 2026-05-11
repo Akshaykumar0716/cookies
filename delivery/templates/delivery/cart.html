@@ -1,39 +1,39 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-    Hi {{username}} here are you items
-    <!-- show current menu -->
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Item Image</th>
-                <th>Name</th>
-                <th>Description</th>
-                <th>Price</th>
-            </tr>
-        </thead>
-        <tbody>
-            {%  for item in itemList %}
+{% extends "delivery/base_hotel.html" %}
+{% block title %}Your cart — MealMate{% endblock %}
+{% block hotel_bg %}https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=2400&q=85{% endblock %}
+{% block content %}
+<div class="panel">
+    <h1>Your cart · {{ username }}</h1>
+    <p class="lead">Review your order before checkout.</p>
+    <div style="overflow-x: auto;">
+        <table class="hotel-table">
+            <thead>
                 <tr>
-                    <td>
-                        <img src="{{ item.picture }}">
-                    </td>
+                    <th>Image</th>
+                    <th>Name</th>
+                    <th>Description</th>
+                    <th>Price</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in itemList %}
+                <tr>
+                    <td><img src="{{ item.picture }}" alt="{{ item.name }}"></td>
                     <td>{{ item.name }}</td>
                     <td>{{ item.description }}</td>
-                    <td>{{ item.price }}</td>
+                    <td>₹{{ item.price|floatformat:2 }}</td>
                 </tr>
-            {% endfor %}
-        </tbody>
-        <h2>Total price : {{total_price}}</h2>
-        
-        <form action="{% url 'checkout' username %}">
-            <input type="submit" value="CHECK OUT" />
-        </form>
-    </table>
-</body>
-</html>
+                {% empty %}
+                <tr><td colspan="4" class="lead" style="border:none;">Your cart is empty.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <h2 class="h2">Total: ₹{{ total_price|floatformat:2 }}</h2>
+    {% if itemList %}
+    <form action="{% url 'checkout' username %}" method="get">
+        <button type="submit" class="btn btn-primary">Checkout</button>
+    </form>
+    {% endif %}
+</div>
+{% endblock %}

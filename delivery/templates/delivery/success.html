@@ -1,11 +1,10 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-    <h3>login success!</h3>
-</body>
-</html>
+{% extends "delivery/base_hotel.html" %}
+{% block title %}Success — MealMate{% endblock %}
+{% block hotel_bg %}https://images.unsplash.com/photo-1596436889106-be35e843f974?auto=format&fit=crop&w=2400&q=85{% endblock %}
+{% block content %}
+<div class="panel" style="max-width: 28rem; margin: 0 auto; text-align: center;">
+    <h1>Success</h1>
+    <p class="lead">You’re all set.</p>
+    <p><a href="/" class="btn btn-primary">Home</a></p>
+</div>
+{% endblock %}

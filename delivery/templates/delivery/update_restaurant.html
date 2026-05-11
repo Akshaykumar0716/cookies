@@ -1,27 +1,29 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
+{% extends "delivery/base_hotel.html" %}
+{% block title %}Edit restaurant — Admin{% endblock %}
+{% block hotel_bg %}https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=2400&q=85{% endblock %}
+{% block content %}
+<div class="panel" style="max-width: 36rem;">
+    <h1>Edit restaurant</h1>
+    <p class="lead">Update details for {{ restaurant.name }}.</p>
     <form action="{% url 'update_restaurant' restaurant.id %}" method="post">
         {% csrf_token %}
-        <label>Restaurant name </label>
-        <input type="text" name="name" value="{{restaurant.name}}">
-        <br><br>
-        <label>Picture url </label>
-        <input type="text" name="picture" value="{{restaurant.picture}}">
-        <br><br>
-        <label>Cuisine </label>
-        <input type="text" name="cuisine" value="{{restaurant.cuisine}}">
-        <br><br>
-        <label>Rating</label>
-        <input type="number" name="rating" min="0" max="5" step="0.5" value="{{restaurant.rating}}">
-        <br><br>
-        <br><br>
-        <button type="submit">Update Restaurant</button>
+        <div class="field">
+            <label for="id_name">Restaurant name</label>
+            <input id="id_name" type="text" name="name" value="{{ restaurant.name }}" required>
+        </div>
+        <div class="field">
+            <label for="id_picture">Picture URL</label>
+            <input id="id_picture" type="url" name="picture" value="{{ restaurant.picture }}" required>
+        </div>
+        <div class="field">
+            <label for="id_cuisine">Cuisine</label>
+            <input id="id_cuisine" type="text" name="cuisine" value="{{ restaurant.cuisine }}" required>
+        </div>
+        <div class="field">
+            <label for="id_rating">Rating</label>
+            <input id="id_rating" type="number" name="rating" min="0" max="5" step="0.5" value="{{ restaurant.rating }}" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Save changes</button>
     </form>
-</body>
-</html>
+</div>
+{% endblock %}

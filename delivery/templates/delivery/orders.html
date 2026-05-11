@@ -2,22 +2,162 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">    
-    <title>Order Summary</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order confirmed — MealMate</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --text: #f8f4ef;
+            --muted: rgba(248, 244, 239, 0.85);
+            --accent: #e8c872;
+            --card: rgba(14, 18, 30, 0.85);
+            --border: rgba(232, 200, 114, 0.3);
+            --font-display: "Cormorant Garamond", Georgia, serif;
+            --font-ui: "Outfit", system-ui, sans-serif;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: var(--font-ui);
+            font-size: 1.25rem;
+            color: var(--text);
+            line-height: 1.6;
+        }
+        .page-bg {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background:
+                linear-gradient(155deg, rgba(8, 12, 22, 0.92) 0%, rgba(24, 32, 52, 0.78) 45%, rgba(10, 14, 26, 0.9) 100%),
+                url("https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=2400&q=85") center / cover no-repeat;
+        }
+        .page-bg::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse 90% 70% at 50% 100%, rgba(232, 200, 114, 0.1), transparent 55%);
+            pointer-events: none;
+        }
+        .wrap {
+            position: relative;
+            z-index: 1;
+            max-width: 640px;
+            margin: 0 auto;
+            padding: 2.5rem 1.35rem 3rem;
+        }
+        .card {
+            background: var(--card);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            border-radius: 1.2rem;
+            padding: 2.5rem 2.25rem;
+            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.45);
+        }
+        .badge {
+            font-size: 1rem;
+            font-weight: 600;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 0.75rem;
+        }
+        h1 {
+            font-family: var(--font-display);
+            font-size: clamp(2.35rem, 5.5vw, 3.4rem);
+            font-weight: 600;
+            margin: 0 0 1.25rem;
+            line-height: 1.15;
+        }
+        .lead {
+            font-size: 1.3rem;
+            color: var(--muted);
+            margin: 0 0 1.75rem;
+        }
+        h2 {
+            font-family: var(--font-display);
+            font-size: 1.85rem;
+            margin: 1.75rem 0 0.75rem;
+        }
+        .address {
+            font-size: 1.3rem;
+            padding: 1.1rem 1.2rem;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 0.65rem;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        ul.order-lines {
+            list-style: none;
+            padding: 0;
+            margin: 1rem 0 0;
+        }
+        ul.order-lines li {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 1rem;
+            padding: 0.85rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 1.25rem;
+        }
+        ul.order-lines li:last-child { border-bottom: none; }
+        .total-row {
+            margin-top: 1.25rem;
+            padding-top: 1.25rem;
+            border-top: 2px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--accent);
+        }
+        .nav-back {
+            display: inline-block;
+            margin-top: 2rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--accent);
+            text-decoration: none;
+        }
+        .nav-back:hover { text-decoration: underline; }
+    </style>
 </head>
 <body>
-    <h1>Thank you for your order, {{ username }}!</h1>
+    <div class="page-bg" aria-hidden="true"></div>
+    <div class="wrap">
+        <div class="card">
+            <p class="badge">Order received</p>
+            <h1>Thank you, {{ username }}!</h1>
+            <p class="lead">Your MealMate order is confirmed. Sit back — we’ll treat you like a hotel guest.</p>
 
+            <h2>Delivery address</h2>
+            <p class="address">{{ customer.address }}</p>
 
-    <h2>Delivery Address</h2>
-    <p>{{ customer.address }}</p>
+            {% if cart_items %}
+            <h2>Your order</h2>
+            <ul class="order-lines">
+                {% for item in cart_items %}
+                <li>
+                    <span>{{ item.name }}</span>
+                    <span>₹{{ item.price|floatformat:2 }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            <div class="total-row">
+                <span>Total paid</span>
+                <span>₹{{ total_price|floatformat:2 }}</span>
+            </div>
+            {% endif %}
 
-    <p>Your order will be delivered to this location shortly. Thank you for choosing Meal Mate!</p>
-
-    {% if cart_items %}
-        <a href="{% url 'customer_menu' cart_items.0.restaurant.id username %}">Back to Restaurants</a>
-    {% else %}
-        <a href="/">Back to Home</a>
-    {% endif %}
+            {% if cart_items %}
+            <a class="nav-back" href="{% url 'view_menu' cart_items.0.restaurant.id username %}">← Back to menu</a>
+            {% else %}
+            <a class="nav-back" href="{% url 'open_show_restaurant' %}">← Browse restaurants</a>
+            {% endif %}
+        </div>
+    </div>
 </body>
 </html>

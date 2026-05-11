@@ -1,27 +1,29 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>New Restaurant</title>
-</head>
-<body>
+{% extends "delivery/base_hotel.html" %}
+{% block title %}Add restaurant — Admin{% endblock %}
+{% block hotel_bg %}https://images.unsplash.com/photo-1445019980597-93fa8acb246c?auto=format&fit=crop&w=2400&q=85{% endblock %}
+{% block content %}
+<div class="panel" style="max-width: 36rem;">
+    <h1>New restaurant</h1>
+    <p class="lead">Add a venue customers can browse.</p>
     <form action="{% url 'add_restaurant' %}" method="post">
         {% csrf_token %}
-        <label>Restaurant name </label>
-        <input type="text" name="name">
-        <br><br>
-        <label>Picture url </label>
-        <input type="text" name="picture">
-        <br><br>
-        <label>Cuisine </label>
-        <input type="text" name="cuisine">
-        <br><br>
-        <label>Rating</label>
-        <input type="number" name="rating" min="0" max="5" step="0.5">
-        <br><br>
-        <br><br>
-        <button type="submit">Add Restaurant</button>
+        <div class="field">
+            <label for="id_name">Restaurant name</label>
+            <input id="id_name" type="text" name="name" required>
+        </div>
+        <div class="field">
+            <label for="id_picture">Picture URL</label>
+            <input id="id_picture" type="url" name="picture" placeholder="https://…" required>
+        </div>
+        <div class="field">
+            <label for="id_cuisine">Cuisine</label>
+            <input id="id_cuisine" type="text" name="cuisine" required>
+        </div>
+        <div class="field">
+            <label for="id_rating">Rating</label>
+            <input id="id_rating" type="number" name="rating" min="0" max="5" step="0.5" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Add restaurant</button>
     </form>
-</body>
-</html>
+</div>
+{% endblock %}

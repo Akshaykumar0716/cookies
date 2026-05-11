@@ -1,0 +1,47 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Python Debugger: Django",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/manage.py",
+            "args": ["runserver", "127.0.0.1:8000", "--noreload"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "django": true,
+            "justMyCode": true,
+            "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+            "env": {
+                "DJANGO_SETTINGS_MODULE": "meal_buddy.settings",
+                "DJANGO_DEBUG": "1"
+            },
+            "serverReadyAction": {
+                "pattern": "Starting development server at (http://127\\.0\\.0\\.1:\\d+/)",
+                "uriFormat": "%s",
+                "action": "openExternally"
+            }
+        },
+        {
+            "name": "Python: Django (if debugpy fails, use this)",
+            "type": "python",
+            "request": "launch",
+            "program": "${workspaceFolder}/manage.py",
+            "args": ["runserver", "127.0.0.1:8000"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "django": true,
+            "justMyCode": true,
+            "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+            "env": {
+                "DJANGO_SETTINGS_MODULE": "meal_buddy.settings",
+                "DJANGO_DEBUG": "1"
+            },
+            "serverReadyAction": {
+                "pattern": "Starting development server at (http://127\\.0\\.0\\.1:\\d+/)",
+                "uriFormat": "%s",
+                "action": "openExternally"
+            }
+        }
+    ]
+}

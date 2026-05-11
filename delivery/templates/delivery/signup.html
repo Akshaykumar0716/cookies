@@ -1,31 +1,36 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    
-    <title>Sign UP</title>
-</head>
-<body>
-    <h3>SIGN UP below:</h3>
-
+{% extends "delivery/base_hotel.html" %}
+{% block title %}Sign up — MealMate{% endblock %}
+{% block hotel_bg %}https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=2400&q=85{% endblock %}
+{% block content %}
+<div class="panel" style="max-width: 32rem; margin: 0 auto;">
+    <h1>Create account</h1>
+    <p class="lead">Join MealMate — your details stay private and secure.</p>
     <form action="{% url 'signup' %}" method="post">
         {% csrf_token %}
-        <label>Username </label>
-        <input type="text" name="username">
-        <br><br>
-        <label>Password </label>
-        <input type="password" name="password">
-        <br><br>
-        <label>Email </label>
-        <input type="email" name="email">
-        <br><br>
-        <label>Mobile </label>
-        <input type="text" name="mobile">
-        <br><br>
-        <label>Address </label>
-        <textarea name="address"></textarea>
-        <br><br>
-        <button type="submit">SIGN UP</button>
+        <div class="field">
+            <label for="id_username">Username</label>
+            <input id="id_username" type="text" name="username" required autocomplete="username">
+        </div>
+        <div class="field">
+            <label for="id_password">Password</label>
+            <input id="id_password" type="password" name="password" required autocomplete="new-password">
+        </div>
+        <div class="field">
+            <label for="id_email">Email</label>
+            <input id="id_email" type="email" name="email" required autocomplete="email">
+        </div>
+        <div class="field">
+            <label for="id_mobile">Mobile</label>
+            <input id="id_mobile" type="text" name="mobile" required autocomplete="tel">
+        </div>
+        <div class="field">
+            <label for="id_address">Address</label>
+            <textarea id="id_address" name="address" required autocomplete="street-address"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Sign up</button>
     </form>
-
-</body>
-</html>
+    <p class="lead" style="margin-top:1.5rem;margin-bottom:0;">
+        Already have an account? <a href="{% url 'open_signin' %}">Sign in</a>
+    </p>
+</div>
+{% endblock %}

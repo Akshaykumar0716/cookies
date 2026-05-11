@@ -1,10 +1,12 @@
-from django.shortcuts import render, get_object_or_404
+from django.shortcuts import render, get_object_or_404, redirect
 from django.http import HttpResponse
+from django.urls import reverse
 
 from .models import Customer, Restaurant, Item, Cart
 
 import razorpay
 from django.conf import settings
+from django.utils import timezone
 
 # Create your views here.
 def index(request):
@@ -39,20 +41,37 @@ def signup(request):
 
 
 def signin(request):
-    if request.method == 'POST':
-        username = request.POST.get('username')
-        password = request.POST.get('password')
+    if request.method != 'POST':
+        return render(request, 'delivery/signin.html')
+
+    username = (request.POST.get('username') or '').strip()
+    password = request.POST.get('password') or ''
+
+    if not username or not password:
+        return render(
+            request,
+            'delivery/signin.html',
+            {'error': 'Please enter both username and password.'},
+        )
 
     try:
-        Customer.objects.get(username = username, password = password)
-        if username == 'admin':
-            return render(request, 'delivery/admin_home.html')
-        else:
-            restaurantList = Restaurant.objects.all()
-            return render(request, 'delivery/customer_home.html',{"restaurantList" : restaurantList, "username" : username})
-
+        Customer.objects.get(username=username, password=password)
     except Customer.DoesNotExist:
-        return render(request, 'delivery/fail.html')
+        return render(
+            request,
+            'delivery/signin.html',
+            {'error': 'Invalid username or password. Please try again.'},
+        )
+
+    if username == 'admin':
+        return render(request, 'delivery/admin_home.html')
+
+    restaurantList = Restaurant.objects.all()
+    return render(
+        request,
+        'delivery/customer_home.html',
+        {'restaurantList': restaurantList, 'username': username},
+    )
     
 def open_add_restaurant(request):
     return render(request, 'delivery/add_restaurant.html')
@@ -158,7 +177,9 @@ def add_to_cart(request, item_id, username):
 
     cart.items.add(item)
 
-    return HttpResponse('added to cart')
+    return redirect(
+        reverse('view_menu', args=[item.restaurant_id, username]),
+    )
 
 def show_cart(request, username):
     customer = Customer.objects.get(username = username)
@@ -173,33 +194,37 @@ def checkout(request, username):
     # Fetch customer and their cart
     customer = get_object_or_404(Customer, username=username)
     cart = Cart.objects.filter(customer=customer).first()
-    cart_items = cart.items.all() if cart else []
-    total_price = cart.total_price() if cart else 0
+    cart_items = list(cart.items.all()) if cart else []
+    total_price = float(cart.total_price()) if cart else 0.0
 
-    if total_price == 0:
+    if total_price <= 0:
         return render(request, 'delivery/checkout.html', {
             'error': 'Your cart is empty!',
+            'username': username,
         })
+
+    # Amount in paise (integer) — must match Razorpay order and Checkout options exactly
+    amount_paise = int(round(total_price * 100))
 
     # Initialize Razorpay client
     client = razorpay.Client(auth=(settings.RAZORPAY_KEY_ID, settings.RAZORPAY_KEY_SECRET))
 
-    # Create Razorpay order
     order_data = {
-        'amount': int(total_price * 100),  # Amount in paisa
+        'amount': amount_paise,
         'currency': 'INR',
-        'payment_capture': '1',  # Automatically capture payment
+        'payment_capture': '1',
+        'receipt': f"mm{int(timezone.now().timestamp())}"[:40],
     }
     order = client.order.create(data=order_data)
 
-    # Pass the order details to the frontend
     return render(request, 'delivery/checkout.html', {
         'username': username,
+        'customer': customer,
         'cart_items': cart_items,
         'total_price': total_price,
+        'amount_paise': amount_paise,
         'razorpay_key_id': settings.RAZORPAY_KEY_ID,
-        'order_id': order['id'],  # Razorpay order ID
-        'amount': total_price,
+        'order_id': order['id'],
     })
 
 

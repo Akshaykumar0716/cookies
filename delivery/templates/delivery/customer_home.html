@@ -1,40 +1,23 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Customer Page</title>
-</head>
-<body>
-    <h3>Welcome {{username}}!</h3>
-
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Restaurant name</th>
-                <th>Picture</th>
-                <th>Cuisine</th>
-                <th>Rating</th>
-                <th>Operations</th>
-            </tr>
-        </thead>
-        <tbody>
-            {%  for r in restaurantList %}
-                <tr>
-                    <td>{{ r.name }}</td>
-                    <td>
-                        <img src="{{ r.picture }}">
-                    </td>
-                    <td>{{ r.cuisine }}</td>
-                    <td>{{ r.rating }}</td>
-                    <td>
-                        <a href="{% url 'view_menu' r.id username %}">
-                            View Menu
-                        </a>
-                    </td>
-                </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-</body>
-</html>
+{% extends "delivery/base_hotel.html" %}
+{% block title %}Restaurants — MealMate{% endblock %}
+{% block hotel_bg %}https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=2400&q=85{% endblock %}
+{% block content %}
+<div class="panel">
+    <h1>Welcome, {{ username }}</h1>
+    <p class="lead">Pick a restaurant — each card opens the full menu.</p>
+    <div class="restaurant-grid">
+        {% for r in restaurantList %}
+        <article class="rest-card">
+            <img src="{{ r.picture }}" alt="{{ r.name }}">
+            <div class="rest-card-body">
+                <h3>{{ r.name }}</h3>
+                <p class="meta-sm">{{ r.cuisine }} · ★ {{ r.rating }}</p>
+                <a href="{% url 'view_menu' r.id username %}">View menu</a>
+            </div>
+        </article>
+        {% empty %}
+        <p class="lead">No restaurants yet. Check back soon.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
